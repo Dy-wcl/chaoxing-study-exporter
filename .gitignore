@@ -1,0 +1,27 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Archives, packages & keys
+*.zip
+*.crx
+*.pem
+dist/
+build/
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Temporary audit/scratch folders
+_tmp*/
+tmp/

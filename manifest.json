@@ -1,0 +1,91 @@
+{
+  "manifest_version": 3,
+  "name": "学习通作业完整提取助手",
+  "version": "4.1.0",
+  "description": "登录超星学习通个人空间即可直接选课，自动同步并合并提取课程内所有可查看的考试、作业、AI实践与随堂练习，一键导出整合 PDF、整合高清长图、Word (.docx)、Excel (.xlsx)、ZIP 或真一键存文件夹。",
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://*.chaoxing.com/*",
+    "http://*.chaoxing.com/*",
+    "https://*.cldisk.com/*",
+    "http://*.cldisk.com/*",
+    "https://cdn.ocsjs.com/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://i.chaoxing.com/base*",
+        "http://i.chaoxing.com/base*",
+        "https://*.chaoxing.com/visit/interaction*",
+        "https://*.chaoxing.com/mooc-ans/visit/interaction*",
+        "https://*.chaoxing.com/mooc2-ans/visit/interaction*",
+        "https://*.chaoxing.com/mooc2-ans/mycourse/stu*",
+        "https://*.chaoxing.com/mycourse/studentstudy*",
+        "https://*.chaoxing.com/mycourse/studentcourse*",
+        "https://*.chaoxing.com/mooc-ans/mooc2/work/*",
+        "https://*.chaoxing.com/mooc2/work/*",
+        "https://*.chaoxing.com/work/*",
+        "https://*.chaoxing.com/mooc-ans/mooc2/exam/*",
+        "https://*.chaoxing.com/mooc2/exam/*",
+        "https://*.chaoxing.com/exam-ans/mooc2/exam/*",
+        "https://*.chaoxing.com/exam-ans/exam/test/*",
+        "https://*.chaoxing.com/mooc2-ans-vue/aiPractice*",
+        "https://*.chaoxing.com/ai-evaluate/*",
+        "https://*.chaoxing.com/page/active/stuActiveList*",
+        "https://*.chaoxing.com/page/quiz/stu/quizStudentQuestion*",
+        "http://*.chaoxing.com/visit/interaction*",
+        "http://*.chaoxing.com/mooc-ans/visit/interaction*",
+        "http://*.chaoxing.com/mooc2-ans/mycourse/stu*",
+        "http://*.chaoxing.com/mycourse/studentstudy*",
+        "http://*.chaoxing.com/mycourse/studentcourse*",
+        "http://*.chaoxing.com/mooc-ans/mooc2/work/*",
+        "http://*.chaoxing.com/mooc2/work/*",
+        "http://*.chaoxing.com/work/*",
+        "http://*.chaoxing.com/exam-ans/mooc2/exam/*",
+        "http://*.chaoxing.com/exam-ans/exam/test/*",
+        "http://*.chaoxing.com/mooc2-ans-vue/aiPractice*",
+        "http://*.chaoxing.com/ai-evaluate/*",
+        "http://*.chaoxing.com/page/active/stuActiveList*",
+        "http://*.chaoxing.com/page/quiz/stu/quizStudentQuestion*"
+      ],
+      "js": ["zip.js", "pdf.js", "font_cipher.js", "parser.js", "docx.js", "xlsx.js", "renderer.js", "styles.js", "content.js"],
+      "all_frames": false,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.chaoxing.com/visit/interaction*",
+        "https://*.chaoxing.com/mooc-ans/visit/interaction*",
+        "https://*.chaoxing.com/mooc2-ans/visit/interaction*",
+        "https://*.chaoxing.com/mooc2/work/list*",
+        "https://*.chaoxing.com/mooc-ans/mooc2/work/list*",
+        "https://*.chaoxing.com/work/getAllWork*",
+        "https://*.chaoxing.com/page/active/stuActiveList*",
+        "https://*.chaoxing.com/exam-ans/mooc2/exam/exam-list*",
+        "https://*.chaoxing.com/mooc2/exam/exam-list*",
+        "http://*.chaoxing.com/visit/interaction*",
+        "http://*.chaoxing.com/mooc2/work/list*",
+        "http://*.chaoxing.com/mooc-ans/mooc2/work/list*",
+        "http://*.chaoxing.com/work/getAllWork*",
+        "http://*.chaoxing.com/page/active/stuActiveList*",
+        "http://*.chaoxing.com/exam-ans/mooc2/exam/exam-list*"
+      ],
+      "js": ["parser.js", "frame_bridge.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

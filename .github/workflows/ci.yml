@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Syntax check all JS files
+        run: |
+          for f in *.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+
+      - name: Validate manifest.json & referenced assets
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            if (m.manifest_version !== 3) throw new Error("Expected MV3");
+            const refs = [
+              ...(Object.values(m.icons || {})),
+              m.background?.service_worker,
+              ...((m.content_scripts || []).flatMap(cs => cs.js || []))
+            ].filter(Boolean);
+            for (const r of refs) {
+              if (!fs.existsSync(r)) throw new Error("Missing manifest asset: " + r);
+            }
+            console.log("manifest.json OK (v" + m.version + ", " + refs.length + " refs)");
+          '
+
+      - name: Scan for dangerous JS sinks
+        run: |
+          node -e '
+            const fs = require("fs");
+            const bad = [
+              ["eval(", /\beval\s*\(/],
+              ["new Function(", /new\s+Function\s*\(/],
+              ["document.write(", /document\.write\s*\(/],
+              ["outerHTML =", /\.outerHTML\s*=/],
+              ["insertAdjacentHTML(", /insertAdjacentHTML\s*\(/]
+            ];
+            let found = false;
+            for (const f of fs.readdirSync(".").filter(x => x.endsWith(".js"))) {
+              const lines = fs.readFileSync(f, "utf8").split(/\r?\n/);
+              lines.forEach((line, i) => {
+                if (/^\s*\/\//.test(line)) return;
+                for (const [label, re] of bad) {
+                  if (re.test(line)) {
+                    console.error(`${f}:${i + 1} matched ${label}`);
+                    found = true;
+                  }
+                }
+              });
+            }
+            if (found) process.exit(1);
+            console.log("Dangerous sink scan passed");
+          '
+
+      - name: Node smoke test (zip, xlsx, parser)
+        run: |
+          node -e '
+            const assert = require("assert");
+            const Zip = require("./zip.js");
+            global.CxPhotoZip = Zip;
+            const Xlsx = require("./xlsx.js");
+            const Parser = require("./parser.js");
+
+            (async () => {
+              assert.strictEqual(Parser.isAllowedChaoxingUrl("https://mooc1.chaoxing.com/"), true);
+              assert.strictEqual(Parser.isAllowedChaoxingUrl("https://evil.example.com/"), false);
+              const fn = Parser.sanitizeFilename("../../CON.png");
+              assert.ok(!fn.includes("/") && !fn.includes("\\") && fn !== "..");
+
+              const r = await Xlsx.buildXlsxBlob({
+                courseTitle: "Smoke Test",
+                works: [{
+                  title: "HW1",
+                  questions: [{
+                    id: "q1", qIndex: 1, qType: "(单选)", stemText: "=1+1 test",
+                    studentText: "A", answerText: "A",
+                    hasQuestion: true, hasStudent: true, hasAnswer: true, hasTeacher: false
+                  }]
+                }],
+                categories: { question: true, student: true, answer: true, teacher: false },
+                splitSections: true
+              });
+              assert.strictEqual(r.sheetCount, 3);
+              assert.ok(r.bytes.length > 1000);
+              console.log("Smoke test passed (xlsx bytes=" + r.bytes.length + ")");
+            })().catch(e => { console.error(e); process.exit(1); });
+          '
