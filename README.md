@@ -1,6 +1,6 @@
 # Chaoxing Study Exporter（学习通作业完整提取助手）
 
-[![Version](https://img.shields.io/badge/version-v4.1.0-2563eb)](https://github.com/Dy-wcl/chaoxing-study-exporter/releases/tag/v4.1.0)
+[![Version](https://img.shields.io/badge/version-v4.1.1-2563eb)](https://github.com/Dy-wcl/chaoxing-study-exporter/releases/tag/v4.1.1)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-0f172a)](./manifest.json)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-16a34a)](#架构与文件说明)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b)](./LICENSE)
@@ -48,7 +48,7 @@ Zero-dependency Chrome / Edge Manifest V3 extension for **Chaoxing / 超星学�
 ## 安装教程
 
 ### 方式一：下载 Release 压缩包（推荐）
-1. 前往 [Releases](https://github.com/Dy-wcl/chaoxing-study-exporter/releases/tag/v4.1.0) 下载最新版分享包并完整解压到固定目录（解压后请勿移动或删除该文件夹）。
+1. 前往 [Releases](https://github.com/Dy-wcl/chaoxing-study-exporter/releases/tag/v4.1.1) 下载最新版分享包并完整解压到固定目录（解压后请勿移动或删除该文件夹）。
 2. 打开浏览器扩展管理页：
    - Chrome：`chrome://extensions/`
    - Edge：`edge://extensions/`

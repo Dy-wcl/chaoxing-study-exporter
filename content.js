@@ -1,4 +1,4 @@
-// 学习通作业完整提取助手 v4.1.0
+// 学习通作业完整提取助手 v4.1.1
 // 个人空间一键选课 + 自动同步「考试 / 作业 / AI实践 / 随堂练习」四类内容
 // + 2x 高清完整题干卡片渲染 / 离线 LaTeX 数学排版 / 整合 A4 PDF / 整合高清长图 / Word(.docx) / Excel(.xlsx) / 真·一键存文件夹 / 全程缓存
 (function () {
@@ -576,15 +576,41 @@
     return all;
   }
 
+  function itemMatchesSourceFilter(w, filter = workSourceFilter) {
+    const src = (w && w.sourceType) || "work";
+    if (filter === "exam") return src === "exam";
+    if (filter === "homework") return src === "work" || src === "aiPractice";
+    if (filter === "work") return src === "work";
+    if (filter === "aiPractice") return src === "aiPractice";
+    if (filter === "quiz") return src === "quiz";
+    return true;
+  }
+
+  function getSourceScopedWorkItems() {
+    const ordered = getOrderedWorkItems();
+    return workSourceFilter === "all"
+      ? ordered
+      : ordered.filter((w) => itemMatchesSourceFilter(w, workSourceFilter));
+  }
+
+  function getActiveExportTargets() {
+    return getSourceScopedWorkItems().filter(
+      (w) => w.extractable !== false && selectedWorkKeys.has(workUniqueKey(w))
+    );
+  }
+
+  function formatMultiWorkTag(filteredWorks) {
+    const n = (filteredWorks || []).length;
+    const types = new Set((filteredWorks || []).map((w) => (w && w.sourceType) || "work"));
+    if (types.size === 1 && types.has("exam")) return `${n}场考试`;
+    if (types.size === 1 && types.has("quiz")) return `${n}份随堂练习`;
+    if (types.has("exam") || types.has("quiz")) return `${n}项内容`;
+    return `${n}份作业`;
+  }
+
   function getVisibleFilteredWorkItems() {
     const kw = workSearchKeyword.trim().toLowerCase();
-    return getOrderedWorkItems().filter((w) => {
-      const src = w.sourceType || "work";
-      if (workSourceFilter === "exam" && src !== "exam") return false;
-      if (workSourceFilter === "homework" && src !== "work" && src !== "aiPractice") return false;
-      if (workSourceFilter === "work" && src !== "work") return false;
-      if (workSourceFilter === "aiPractice" && src !== "aiPractice") return false;
-      if (workSourceFilter === "quiz" && src !== "quiz") return false;
+    return getSourceScopedWorkItems().filter((w) => {
       if (kw && !w.title.toLowerCase().includes(kw) && !w.status.toLowerCase().includes(kw) && !(w.sourceLabel || "").toLowerCase().includes(kw)) {
         return false;
       }
@@ -593,8 +619,7 @@
   }
 
   async function ensureSelectedWorksLoaded(onProgress) {
-    const ordered = getOrderedWorkItems();
-    const targets = ordered.filter((w) => w.extractable !== false && selectedWorkKeys.has(workUniqueKey(w)));
+    const targets = getActiveExportTargets();
     if (!targets.length) throw new Error("请先勾选至少 1 项可提取的考试 / 作业 / 随堂练习！");
 
     const missing = targets.filter((w) => !parsedWorkCache.has(workUniqueKey(w)));
@@ -856,7 +881,7 @@
     const baseName =
       filteredWorks.length === 1
         ? `${courseTitle ? Parser.sanitizeFilename(courseTitle, 24) + "_" : ""}${Parser.sanitizeFilename(filteredWorks[0].title, 32)}${pureTag}`
-        : `${Parser.sanitizeFilename(courseTitle || "学习通作业", 32)}_${filteredWorks.length}份作业${pureTag}`;
+        : `${Parser.sanitizeFilename(courseTitle || "学习通作业", 32)}_${formatMultiWorkTag(filteredWorks)}${pureTag}`;
     const pdfName = `${baseName}.pdf`;
     downloadBlob(pdfRes.blob, pdfName);
     onProgress(100, "PDF 导出完成！");
@@ -884,7 +909,7 @@
     const baseName =
       filteredWorks.length === 1
         ? `${courseTitle ? Parser.sanitizeFilename(courseTitle, 24) + "_" : ""}${Parser.sanitizeFilename(filteredWorks[0].title, 32)}${pureTag}`
-        : `${Parser.sanitizeFilename(courseTitle || "学习通作业", 32)}_${filteredWorks.length}份作业${pureTag}`;
+        : `${Parser.sanitizeFilename(courseTitle || "学习通作业", 32)}_${formatMultiWorkTag(filteredWorks)}${pureTag}`;
 
     if (volumes.length === 1) {
       const fname = `${baseName}.png`;
@@ -926,7 +951,7 @@
     const baseName =
       filteredWorks.length === 1
         ? `${courseTitle ? Parser.sanitizeFilename(courseTitle, 24) + "_" : ""}${Parser.sanitizeFilename(filteredWorks[0].title, 32)}${pureTag}`
-        : `${Parser.sanitizeFilename(courseTitle || "学习通作业", 32)}_${filteredWorks.length}份作业${pureTag}`;
+        : `${Parser.sanitizeFilename(courseTitle || "学习通作业", 32)}_${formatMultiWorkTag(filteredWorks)}${pureTag}`;
     const docxName = `${baseName}.docx`;
     downloadBlob(res.blob, docxName);
     onProgress(100, "Word 导出完成！");
@@ -956,7 +981,7 @@
     const baseName =
       filteredWorks.length === 1
         ? `${courseTitle ? Parser.sanitizeFilename(courseTitle, 24) + "_" : ""}${Parser.sanitizeFilename(filteredWorks[0].title, 32)}${pureTag}`
-        : `${Parser.sanitizeFilename(courseTitle || "学习通作业", 32)}_${filteredWorks.length}份作业${pureTag}`;
+        : `${Parser.sanitizeFilename(courseTitle || "学习通作业", 32)}_${formatMultiWorkTag(filteredWorks)}${pureTag}`;
     const xlsxName = `${baseName}.xlsx`;
     downloadBlob(res.blob, xlsxName);
     onProgress(100, "Excel 导出完成！");
@@ -1047,7 +1072,7 @@
     const baseName =
       filteredWorks.length === 1
         ? `${courseTitle ? Parser.sanitizeFilename(courseTitle, 24) + "_" : ""}${Parser.sanitizeFilename(filteredWorks[0].title, 32)}${modeTag}`
-        : `${Parser.sanitizeFilename(courseTitle || "学习通作业", 32)}_${filteredWorks.length}份作业${modeTag}`;
+        : `${Parser.sanitizeFilename(courseTitle || "学习通作业", 32)}_${formatMultiWorkTag(filteredWorks)}${modeTag}`;
     const zipName = `${baseName}.zip`;
     downloadBlob(blob, zipName);
     onProgress(100, "打包完成！");
@@ -1514,7 +1539,7 @@
             <div class="cx-title-row">
               <span class="cx-logo-dot">${SVG.photo}</span>
               <span class="cx-title" id="cxHeaderTitle">学习通全能提取</span>
-              <span class="cx-ver-tag">v4.1.0</span>
+              <span class="cx-ver-tag">v4.1.1</span>
               <span class="cx-cache-pill" id="cxCachePill" style="display:none"></span>
             </div>
             <div class="cx-subtitle" id="cxHeaderSub">正在识别当前页面…</div>
@@ -1964,7 +1989,7 @@
     function updateActionButtonsDisabled() {
       if (busy) return;
       const isPickingCourse = pageMode === "space" && !activeSpaceCourse;
-      const disabled = isPickingCourse ? true : pageMode === "detail" ? detailSelectedQIds.size === 0 : selectedWorkKeys.size === 0;
+      const disabled = isPickingCourse ? true : pageMode === "detail" ? detailSelectedQIds.size === 0 : getActiveExportTargets().length === 0;
       [btnPdf, btnLongImg, btnWord, btnXlsx, btnZip, btnFolder].forEach((b) => { b.disabled = disabled; });
       btnPreview.disabled = isPickingCourse
         ? true
@@ -2008,7 +2033,7 @@
         const all = getAllUnifiedItems();
         const extractableCount = all.filter((w) => w.extractable !== false).length;
         const total = all.length;
-        const sel = selectedWorkKeys.size;
+        const sel = getActiveExportTargets().length;
         const cachedCnt = all.filter((w) => parsedWorkCache.has(workUniqueKey(w))).length;
         const nExamOk = all.filter((w) => w.sourceType === "exam" && w.extractable !== false).length;
         const nWork = all.filter((w) => (w.sourceType || "work") === "work").length;
@@ -2306,6 +2331,15 @@
       });
     }
 
+    function updateWorkSelectionStat() {
+      const tabExtractableTotal = getSourceScopedWorkItems().filter((w) => w.extractable !== false).length;
+      const activeSel = getActiveExportTargets().length;
+      workSelStat.textContent =
+        workSourceFilter === "all"
+          ? `选择要整合/导出的内容（已选 ${activeSel} / 可提 ${tabExtractableTotal}）`
+          : `当前分类已选 ${activeSel} / 可提 ${tabExtractableTotal}（仅导出本栏已选项）`;
+    }
+
     function renderWorkList() {
       if (pageMode === "detail") return;
       if (pageMode === "space" && !activeSpaceCourse) {
@@ -2314,12 +2348,11 @@
       }
       updatePanelPaneVisibility();
       const allItems = getAllUnifiedItems();
-      const extractableTotal = allItems.filter((w) => w.extractable !== false).length;
       renderSourceTabs(allItems);
       const filtered = getVisibleFilteredWorkItems();
       const showSrcBadge = allItems.some((w) => w.sourceType === "exam" || w.sourceType === "aiPractice" || w.sourceType === "quiz");
 
-      workSelStat.textContent = `选择要整合/导出的内容（已选 ${selectedWorkKeys.size} / 可提 ${extractableTotal}）`;
+      updateWorkSelectionStat();
       searchWrap.style.display = allItems.length > 5 ? "block" : "none";
       if (workPagination.totalPages > 1 && loadedPages.size < workPagination.totalPages) {
         loadAllPagesBtn.style.display = "inline-block";
@@ -2373,7 +2406,7 @@
           else selectedWorkKeys.delete(k);
           row.classList.toggle("checked", next);
           row.querySelector(".cx-chk").classList.toggle("checked", next);
-          workSelStat.textContent = `选择要整合/导出的内容（已选 ${selectedWorkKeys.size} / 可提 ${extractableTotal}）`;
+          updateWorkSelectionStat();
           updateActionButtonsDisabled();
           renderHeader();
         });

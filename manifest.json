@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "学习通作业完整提取助手",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "description": "登录超星学习通个人空间即可直接选课，自动同步并合并提取课程内所有可查看的考试、作业、AI实践与随堂练习，一键导出整合 PDF、整合高清长图、Word (.docx)、Excel (.xlsx)、ZIP 或真一键存文件夹。",
   "icons": {
     "16": "icon.png",

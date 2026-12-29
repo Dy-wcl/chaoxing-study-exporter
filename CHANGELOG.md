@@ -2,6 +2,12 @@
 
 All notable changes to **Chaoxing Study Exporter (学习通作业完整提取助手)** are documented in this file.
 
+## [v4.1.1] - 2026-12-29
+
+### Fixed
+- **Active-tab export scope**: Switching to a filtered source tab (e.g. `仅作业`, `考试`, `随堂练习`) now strictly scopes exports, Preview Workbench loading, selection counts, and disabled button states to items matching the active tab (`getActiveExportTargets()`), preventing hidden checked items from other tabs (such as an auto-selected viewable exam) from silently sneaking into the exported file.
+- **Accurate multi-item filename units**: Multi-item export filenames now label counts accurately as `N场考试`, `N份随堂练习`, `N项内容`, or `N份作业` depending on the exported types.
+
 ## [v4.1.0] - 2026-12-29
 
 ### Added
